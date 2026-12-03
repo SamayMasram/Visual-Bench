@@ -1,0 +1,351 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "VB_00001001",
+  "seed": 1001,
+  "image": "dataset/images/VB_00001001.png",
+  "image_width": 1024,
+  "image_height": 768,
+  "shelves": [
+    {
+      "id": "A",
+      "platform_bbox": [
+        90,
+        257,
+        934,
+        275
+      ]
+    },
+    {
+      "id": "B",
+      "platform_bbox": [
+        90,
+        432,
+        934,
+        450
+      ]
+    },
+    {
+      "id": "C",
+      "platform_bbox": [
+        90,
+        607,
+        934,
+        625
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "box_001",
+      "shelf_id": "A",
+      "color": "blue",
+      "color_rgb": [
+        65,
+        130,
+        210
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-516",
+      "bbox": [
+        112,
+        174,
+        208,
+        257
+      ],
+      "center": [
+        160,
+        215
+      ],
+      "width": 96,
+      "height": 83,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_002",
+      "shelf_id": "A",
+      "color": "purple",
+      "color_rgb": [
+        145,
+        105,
+        185
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-892",
+      "bbox": [
+        253,
+        181,
+        348,
+        257
+      ],
+      "center": [
+        300,
+        219
+      ],
+      "width": 95,
+      "height": 76,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_003",
+      "shelf_id": "B",
+      "color": "orange",
+      "color_rgb": [
+        230,
+        135,
+        55
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-851",
+      "bbox": [
+        118,
+        345,
+        202,
+        432
+      ],
+      "center": [
+        160,
+        388
+      ],
+      "width": 84,
+      "height": 87,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_004",
+      "shelf_id": "B",
+      "color": "orange",
+      "color_rgb": [
+        230,
+        135,
+        55
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-998",
+      "bbox": [
+        260,
+        374,
+        341,
+        432
+      ],
+      "center": [
+        300,
+        403
+      ],
+      "width": 81,
+      "height": 58,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_005",
+      "shelf_id": "B",
+      "color": "yellow",
+      "color_rgb": [
+        235,
+        190,
+        65
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-803",
+      "bbox": [
+        541,
+        354,
+        619,
+        432
+      ],
+      "center": [
+        580,
+        393
+      ],
+      "width": 78,
+      "height": 78,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_006",
+      "shelf_id": "B",
+      "color": "green",
+      "color_rgb": [
+        76,
+        160,
+        105
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-544",
+      "bbox": [
+        680,
+        371,
+        760,
+        432
+      ],
+      "center": [
+        720,
+        401
+      ],
+      "width": 80,
+      "height": 61,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_007",
+      "shelf_id": "B",
+      "color": "orange",
+      "color_rgb": [
+        230,
+        135,
+        55
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-911",
+      "bbox": [
+        822,
+        357,
+        898,
+        432
+      ],
+      "center": [
+        860,
+        394
+      ],
+      "width": 76,
+      "height": 75,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_008",
+      "shelf_id": "C",
+      "color": "red",
+      "color_rgb": [
+        214,
+        65,
+        65
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-722",
+      "bbox": [
+        123,
+        545,
+        197,
+        607
+      ],
+      "center": [
+        160,
+        576
+      ],
+      "width": 74,
+      "height": 62,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_009",
+      "shelf_id": "C",
+      "color": "yellow",
+      "color_rgb": [
+        235,
+        190,
+        65
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-693",
+      "bbox": [
+        258,
+        549,
+        343,
+        607
+      ],
+      "center": [
+        300,
+        578
+      ],
+      "width": 85,
+      "height": 58,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_010",
+      "shelf_id": "C",
+      "color": "blue",
+      "color_rgb": [
+        65,
+        130,
+        210
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-651",
+      "bbox": [
+        394,
+        543,
+        487,
+        607
+      ],
+      "center": [
+        440,
+        575
+      ],
+      "width": 93,
+      "height": 64,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_011",
+      "shelf_id": "C",
+      "color": "blue",
+      "color_rgb": [
+        65,
+        130,
+        210
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-687",
+      "bbox": [
+        670,
+        521,
+        770,
+        607
+      ],
+      "center": [
+        720,
+        564
+      ],
+      "width": 100,
+      "height": 86,
+      "visible": true,
+      "visibility_fraction": 1.0
+    },
+    {
+      "id": "box_012",
+      "shelf_id": "C",
+      "color": "green",
+      "color_rgb": [
+        76,
+        160,
+        105
+      ],
+      "shape": "rectangle",
+      "sku": "SKU-544",
+      "bbox": [
+        823,
+        548,
+        897,
+        607
+      ],
+      "center": [
+        860,
+        577
+      ],
+      "width": 74,
+      "height": 59,
+      "visible": true,
+      "visibility_fraction": 1.0
+    }
+  ]
+}
