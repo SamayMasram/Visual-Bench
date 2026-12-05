@@ -28,9 +28,17 @@ class OllamaVision:
         self.base_url = (base_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")).rstrip("/")
         self.timeout = timeout
         self.name = f"ollama:{self.model}"
+        self._image_cache: dict[str, str] = {}
+
+    def _encode_image(self, image_path: str) -> str:
+        if image_path not in self._image_cache:
+            self._image_cache[image_path] = base64.b64encode(
+                Path(image_path).read_bytes()
+            ).decode("ascii")
+        return self._image_cache[image_path]
 
     def predict(self, image_path: str, question: str) -> dict:
-        encoded = base64.b64encode(Path(image_path).read_bytes()).decode("ascii")
+        encoded = self._encode_image(image_path)
         started = time.perf_counter()
         try:
             r = requests.post(self.base_url + "/api/chat", json={
@@ -57,12 +65,20 @@ class OpenAICompatibleVision:
         self.base_url = (base_url or os.getenv("VISION_API_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
         self.name = name or os.getenv("VISION_API_NAME", self.model)
         self.timeout = timeout
+        self._image_cache: dict[str, str] = {}
         if not self.api_key: raise ValueError("Set VISION_API_KEY (or OPENAI_API_KEY) in environment/.env")
+
+    def _encode_image(self, image_path: str) -> str:
+        if image_path not in self._image_cache:
+            self._image_cache[image_path] = base64.b64encode(
+                Path(image_path).read_bytes()
+            ).decode("ascii")
+        return self._image_cache[image_path]
 
     def predict(self, image_path: str, question: str) -> dict:
         suffix = Path(image_path).suffix.lower()
         mime = "image/jpeg" if suffix in (".jpg", ".jpeg") else "image/png"
-        encoded = base64.b64encode(Path(image_path).read_bytes()).decode("ascii")
+        encoded = self._encode_image(image_path)
         started = time.perf_counter()
         try:
             r = requests.post(self.base_url + "/chat/completions", headers={"Authorization": f"Bearer {self.api_key}"}, json={

@@ -2,14 +2,15 @@
 from __future__ import annotations
 
 from typing import Any
-from ground_truth.answer_engine import compute_answer, objects_on_shelf
+from ground_truth.answer_engine import build_object_index, compute_answer
 
 
 def generate_questions(scene: dict[str, Any]) -> list[dict[str, Any]]:
     tasks: list[dict[str, Any]] = []
+    object_index = build_object_index(scene)
 
     def add(category: str, difficulty: str, question: str, query: dict[str, Any], method: str) -> None:
-        answer, object_ids, shelf_ids = compute_answer(scene, query)
+        answer, object_ids, shelf_ids = compute_answer(scene, query, object_index)
         tasks.append({
             "task_id": f"{scene['scene_id']}_Q{len(tasks) + 1:03d}",
             "scene_id": scene["scene_id"],
@@ -30,7 +31,7 @@ def generate_questions(scene: dict[str, Any]) -> list[dict[str, Any]]:
 
     # Counting: one task per shelf, using a color actually present in the scene.
     for shelf_id in shelf_ids:
-        shelf_objects = objects_on_shelf(scene, shelf_id)
+        shelf_objects = object_index.get(shelf_id, [])
         if shelf_objects:
             color = sorted(o["color"] for o in shelf_objects)[0]
             add("counting", "easy",
@@ -40,7 +41,7 @@ def generate_questions(scene: dict[str, Any]) -> list[dict[str, Any]]:
 
     # Attribute recognition: refer to the leftmost visible package on each shelf.
     for shelf_id in shelf_ids:
-        if objects_on_shelf(scene, shelf_id):
+        if object_index.get(shelf_id):
             add("attribute_recognition", "easy",
                 f"What color is the leftmost package on shelf {shelf_id}?",
                 {"op": "leftmost_color", "shelf_id": shelf_id},
@@ -56,7 +57,7 @@ def generate_questions(scene: dict[str, Any]) -> list[dict[str, Any]]:
 
     # OCR: labels are rendered from the SKU metadata on each visible package.
     for shelf_id in shelf_ids:
-        if objects_on_shelf(scene, shelf_id):
+        if object_index.get(shelf_id):
             add("ocr", "medium",
                 f"Read the SKU printed on the leftmost package on shelf {shelf_id}.",
                 {"op": "sku_leftmost", "shelf_id": shelf_id},

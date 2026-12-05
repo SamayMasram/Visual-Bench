@@ -164,6 +164,13 @@ Run the full benchmark by omitting `--limit` or setting it to `0`:
 python evaluate.py --provider ollama --output results/ollama_full.json
 ```
 
+For providers that support concurrent requests, parallel evaluation can be enabled
+with `--workers`:
+
+```powershell
+python evaluate.py --provider ollama --workers 4 --output results/ollama_parallel.json
+```
+
 You can override the model or server URL from the command line. Check `python evaluate.py --help` for the available options.
 
 ## 8. Evaluate a frontier vision API

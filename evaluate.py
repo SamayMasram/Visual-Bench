@@ -1,6 +1,7 @@
 """Run model predictions and compare with benchmark reference answers."""
 from __future__ import annotations
-import argparse, json, os, re
+import argparse, json, re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from dotenv import load_dotenv
 from models import OllamaVision, OpenAICompatibleVision
@@ -22,7 +23,10 @@ def main():
     p.add_argument("--base-url", default=None)
     p.add_argument("--limit", type=int, default=0, help="0 means all tasks")
     p.add_argument("--output", default="results/predictions.json")
+    p.add_argument("--workers", type=int, default=1, help="Number of parallel model requests (default: 1)")
     a = p.parse_args()
+    if a.workers < 1:
+        p.error("--workers must be at least 1")
     if a.provider == "ollama":
         model = OllamaVision(model=a.model, base_url=a.base_url)
     else:
@@ -30,15 +34,43 @@ def main():
     data = json.loads(Path(a.benchmark).read_text(encoding="utf-8"))
     tasks = data["tasks"][:a.limit] if a.limit else data["tasks"]
     results = []
-    for i, task in enumerate(tasks, 1):
+
+    def predict_task(task):
         image = Path(task["image"])
-        if not image.is_absolute() and not image.exists(): image = Path.cwd() / image
+        if not image.is_absolute() and not image.exists():
+            image = Path.cwd() / image
         pred = model.predict(str(image), task["question"])
-        record = {"task_id": task["task_id"], "scene_id": task["scene_id"], "category": task["category"],
-                  "question": task["question"], "reference_answer": task["answer"], **pred}
-        record["correct"] = score(task, pred["prediction"]) if pred["status"] == "success" else False
-        results.append(record)
-        print(f"[{i}/{len(tasks)}] {task['task_id']} {pred['status']} correct={record['correct']}")
+        record = {
+            "task_id": task["task_id"],
+            "scene_id": task["scene_id"],
+            "category": task["category"],
+            "question": task["question"],
+            "reference_answer": task["answer"],
+            **pred,
+        }
+        record["correct"] = (
+            score(task, pred["prediction"])
+            if pred["status"] == "success"
+            else False
+        )
+        return record
+
+    if a.workers == 1:
+        predictions = (predict_task(task) for task in tasks)
+    else:
+        executor = ThreadPoolExecutor(max_workers=a.workers)
+        predictions = executor.map(predict_task, tasks)
+
+    try:
+        for i, (task, record) in enumerate(zip(tasks, predictions), 1):
+            results.append(record)
+            print(
+                f"[{i}/{len(tasks)}] {record['task_id']} "
+                f"{record['status']} correct={record['correct']}"
+            )
+    finally:
+        if a.workers > 1:
+            executor.shutdown(wait=True)
     output = Path(a.output); output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"model": model.name, "task_count": len(results), "results": results}, indent=2), encoding="utf-8")
     ok = [r for r in results if r["status"] == "success"]

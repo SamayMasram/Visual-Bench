@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 from PIL import Image, ImageChops
 
-from ground_truth.answer_engine import compute_answer
+from ground_truth.answer_engine import build_object_index, compute_answer
 
 
 def _non_uniform_region(image: Image.Image, bbox: list[int] | tuple[int, int, int, int]) -> bool:
@@ -15,7 +15,13 @@ def _non_uniform_region(image: Image.Image, bbox: list[int] | tuple[int, int, in
     return ImageChops.difference(crop, Image.new("RGB", crop.size, crop.getpixel((0, 0)))).getbbox() is not None
 
 
-def validate_task(scene: dict[str, Any], task: dict[str, Any], image_path: str | Path) -> list[str]:
+def validate_task(
+    scene: dict[str, Any],
+    task: dict[str, Any],
+    image_path: str | Path,
+    image: Image.Image | None = None,
+    object_index: dict[str, list[dict[str, Any]]] | None = None,
+) -> list[str]:
     errors: list[str] = []
     object_by_id = {o["id"]: o for o in scene["objects"]}
     shelf_by_id = {s["id"]: s for s in scene["shelves"]}
@@ -37,7 +43,13 @@ def validate_task(scene: dict[str, Any], task: dict[str, Any], image_path: str |
             errors.append(f"unknown evidence shelf: {shelf_id}")
 
     try:
-        expected, expected_objects, expected_shelves = compute_answer(scene, task["query"])
+        if object_index is None:
+            object_index = build_object_index(scene)
+        expected, expected_objects, expected_shelves = compute_answer(
+            scene,
+            task["query"],
+            object_index,
+        )
         if task.get("answer") != expected:
             errors.append(f"reference answer mismatch: expected {expected!r}")
         if task.get("evidence_object_ids") != expected_objects:
@@ -53,26 +65,32 @@ def validate_task(scene: dict[str, Any], task: dict[str, Any], image_path: str |
         return errors
 
     try:
-        with Image.open(path) as image:
-            image = image.convert("RGB")
-            if image.size != (scene["image_width"], scene["image_height"]):
+        def validate_image(rendered: Image.Image) -> None:
+            rendered = rendered.convert("RGB")
+            if rendered.size != (scene["image_width"], scene["image_height"]):
                 errors.append("rendered image dimensions do not match metadata")
             for object_id in task.get("evidence_object_ids", []):
                 obj = object_by_id.get(object_id)
                 if not obj:
                     continue
                 x1, y1, x2, y2 = obj["bbox"]
-                if not (0 <= x1 < x2 <= image.width and 0 <= y1 < y2 <= image.height):
+                if not (0 <= x1 < x2 <= rendered.width and 0 <= y1 < y2 <= rendered.height):
                     errors.append(f"evidence bbox outside image: {object_id}")
-                elif not _non_uniform_region(image, obj["bbox"]):
+                elif not _non_uniform_region(rendered, obj["bbox"]):
                     errors.append(f"evidence region appears blank: {object_id}")
             for shelf_id in task.get("evidence_shelf_ids", []):
                 shelf = shelf_by_id.get(shelf_id)
                 if not shelf:
                     continue
                 x1, y1, x2, y2 = shelf["platform_bbox"]
-                if not _non_uniform_region(image, [x1, y1, x2, y2]):
+                if not _non_uniform_region(rendered, [x1, y1, x2, y2]):
                     errors.append(f"shelf evidence region appears blank: {shelf_id}")
+
+        if image is not None:
+            validate_image(image)
+        else:
+            with Image.open(path) as opened:
+                validate_image(opened)
     except OSError as exc:
         errors.append(f"could not read image: {exc}")
 

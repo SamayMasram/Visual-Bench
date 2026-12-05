@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from PIL import Image
+from ground_truth.answer_engine import build_object_index
 
 from question_engine.question_generator import generate_questions
 from ground_truth.validators import validate_task
@@ -27,12 +29,34 @@ def main() -> None:
         if not image_path.is_absolute():
             image_path = Path.cwd() / image_path
         tasks = generate_questions(scene)
-        for task in tasks:
-            errors = validate_task(scene, task, image_path)
-            if errors:
-                failures.append({"task_id": task["task_id"], "errors": errors})
-            else:
-                all_tasks.append(task)
+        object_index = build_object_index(scene)
+        if image_path.exists():
+            with Image.open(image_path) as rendered:
+                rendered = rendered.convert("RGB")
+                for task in tasks:
+                    errors = validate_task(
+                        scene,
+                        task,
+                        image_path,
+                        image=rendered,
+                        object_index=object_index,
+                    )
+                    if errors:
+                        failures.append({"task_id": task["task_id"], "errors": errors})
+                    else:
+                        all_tasks.append(task)
+        else:
+            for task in tasks:
+                errors = validate_task(
+                    scene,
+                    task,
+                    image_path,
+                    object_index=object_index,
+                )
+                if errors:
+                    failures.append({"task_id": task["task_id"], "errors": errors})
+                else:
+                    all_tasks.append(task)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     payload = {
